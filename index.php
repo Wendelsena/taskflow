@@ -1,113 +1,54 @@
-<?php
+<?php include 'includes/tarefas.php'; ?>
 
-session_start();
+<?php include 'includes/header.php'; ?>
 
+<div class="container">
 
-if (!isset($_SESSION['tarefas'])) {
-    $_SESSION['tarefas'] = [];
-}
+    <h1>TaskFlow</h1>
 
-if (isset($_POST['tarefa'])) {
+    <form method="POST">
 
-    $novaTarefa = trim($_POST['tarefa']);
+        <input
+            type="text"
+            name="tarefa"
+            placeholder="Digite uma tarefa"
+        >
 
-    if ($novaTarefa != "") {
+        <button type="submit">
+            Adicionar
+        </button>
 
-        $_SESSION['tarefas'][] = [
-            "texto" => $novaTarefa,
-            "concluida" => false
-        ];
+    </form>
 
-    }
+    <ul>
 
-}
+        <?php foreach ($tarefas as $indice => $tarefa): ?>
 
-if (isset($_GET['remover'])) {
+            <li class="<?php echo $tarefa['concluida'] ? 'concluida' : ''; ?>">
 
-    $indice = $_GET['remover'];
+                <div>
+                    <?php echo $tarefa['texto']; ?>
+                </div>
 
-    unset($_SESSION['tarefas'][$indice]);
+                <div class="acoes">
 
-}
+                    <a href="?concluir=<?php echo $indice; ?>">
+                        ✅
+                    </a>
 
-if (isset($_GET['concluir'])) {
+                    <a href="?remover=<?php echo $indice; ?>">
+                        ❌
+                    </a>
 
-    $indice = $_GET['concluir'];
+                </div>
 
-    if (isset($_SESSION['tarefas'][$indice])) {
+            </li>
 
-        $_SESSION['tarefas'][$indice]['concluida'] =
-            !$_SESSION['tarefas'][$indice]['concluida'];
+        <?php endforeach; ?>
 
-    }
+    </ul>
 
-}
-
-$tarefas = $_SESSION['tarefas'];
-
-?>
-
-<!DOCTYPE html>
-<html lang="pt-br">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow</title>
-
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <div class="container">
-
-        <h1>TaskFlow</h1>
-
-        <form method="POST">
-
-            <input
-                type="text"
-                name="tarefa"
-                placeholder="Digite uma tarefa"
-            >
-
-            <button type="submit">
-                Adicionar
-            </button>
-
-        </form>
-
-        <ul>
-
-            <?php foreach ($tarefas as $indice => $tarefa): ?>
-
-                <li class="<?php echo $tarefa['concluida'] ? 'concluida' : ''; ?>">
-
-                    <div>
-                        <?php echo $tarefa['texto']; ?>
-                    </div>
-
-                    <div class="acoes">
-
-                        <a href="?concluir=<?php echo $indice; ?>">
-                            ✅
-                        </a>
-
-                        <a href="?remover=<?php echo $indice; ?>">
-                            ❌
-                        </a>
-
-                    </div>
-
-                </li>
-
-            <?php endforeach; ?>
-
-        </ul>
-
-    </div>
+</div>
 
 </body>
-
 </html>
