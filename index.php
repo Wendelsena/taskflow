@@ -1,16 +1,30 @@
 <?php
 
-$tarefas = [];
+session_start();
+
+if(!isset($_SESSION['tarefas'])) {
+    $_SESSION['tarefas'] = [];
+}
 
 if(isset($_POST['tarefa'])) {
 
     $novaTarefa = trim($_POST['tarefa']);
 
     if($novaTarefa != "") {
-        $tarefas[] = $novaTarefa;
+        $_SESSION['tarefas'][] = $novaTarefa;
     }
 
 }
+
+if(isset($_GET['remover'])) {
+
+    $indice = $_GET['remover'];
+
+    unset($_SESSION['tarefas'][$indice]);
+
+}
+
+$tarefas = $_SESSION['tarefas'];
 
 ?>
 
@@ -45,10 +59,16 @@ if(isset($_POST['tarefa'])) {
 
         <ul>
 
-            <?php foreach($tarefas as $tarefa): ?>
+            <?php foreach($tarefas as $indice => $tarefa): ?>
 
                 <li>
+
                     <?php echo $tarefa; ?>
+
+                    <a href="?remover=<?php echo $indice; ?>">
+                        Remover
+                    </a>
+
                 </li>
 
             <?php endforeach; ?>
