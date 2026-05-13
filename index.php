@@ -2,25 +2,44 @@
 
 session_start();
 
-if(!isset($_SESSION['tarefas'])) {
+
+if (!isset($_SESSION['tarefas'])) {
     $_SESSION['tarefas'] = [];
 }
 
-if(isset($_POST['tarefa'])) {
+if (isset($_POST['tarefa'])) {
 
     $novaTarefa = trim($_POST['tarefa']);
 
-    if($novaTarefa != "") {
-        $_SESSION['tarefas'][] = $novaTarefa;
+    if ($novaTarefa != "") {
+
+        $_SESSION['tarefas'][] = [
+            "texto" => $novaTarefa,
+            "concluida" => false
+        ];
+
     }
 
 }
 
-if(isset($_GET['remover'])) {
+if (isset($_GET['remover'])) {
 
     $indice = $_GET['remover'];
 
     unset($_SESSION['tarefas'][$indice]);
+
+}
+
+if (isset($_GET['concluir'])) {
+
+    $indice = $_GET['concluir'];
+
+    if (isset($_SESSION['tarefas'][$indice])) {
+
+        $_SESSION['tarefas'][$indice]['concluida'] =
+            !$_SESSION['tarefas'][$indice]['concluida'];
+
+    }
 
 }
 
@@ -30,6 +49,7 @@ $tarefas = $_SESSION['tarefas'];
 
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,6 +57,7 @@ $tarefas = $_SESSION['tarefas'];
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
@@ -59,15 +80,25 @@ $tarefas = $_SESSION['tarefas'];
 
         <ul>
 
-            <?php foreach($tarefas as $indice => $tarefa): ?>
+            <?php foreach ($tarefas as $indice => $tarefa): ?>
 
-                <li>
+                <li class="<?php echo $tarefa['concluida'] ? 'concluida' : ''; ?>">
 
-                    <?php echo $tarefa; ?>
+                    <div>
+                        <?php echo $tarefa['texto']; ?>
+                    </div>
 
-                    <a href="?remover=<?php echo $indice; ?>">
-                        Remover
-                    </a>
+                    <div class="acoes">
+
+                        <a href="?concluir=<?php echo $indice; ?>">
+                            ✅
+                        </a>
+
+                        <a href="?remover=<?php echo $indice; ?>">
+                            ❌
+                        </a>
+
+                    </div>
 
                 </li>
 
@@ -78,4 +109,5 @@ $tarefas = $_SESSION['tarefas'];
     </div>
 
 </body>
+
 </html>
